@@ -10,11 +10,13 @@ rem ============================================================
 set ROOT=%~dp0
 set APP=%ROOT%app
 set SRC=%APP%\captures
-set TMP=%ROOT%_tmp_seq
+set SEQTMP=%ROOT%_tmp_seq
+set RUNTMP=%ROOT%_tmp_runtime
 set OUT=%APP%\videos
 set EXE=%APP%\chronolapse.exe
 set FIND=%SystemRoot%\System32\find.exe
 set FPS=24
+set DRIVE=%ROOT:~0,2%
 
 if not exist "%SRC%" mkdir "%SRC%"
 if not exist "%OUT%" mkdir "%OUT%"
@@ -27,6 +29,8 @@ goto STOP
 echo ==========================================
 echo   START RECORDING
 echo ==========================================
+for /d %%d in ("%DRIVE%\_MEI*") do rd /s /q "%%~d" >nul 2>&1
+
 set n=0
 for %%f in ("%SRC%\*.jpg") do set /a n+=1
 if %n% GTR 0 (
@@ -36,6 +40,9 @@ if %n% GTR 0 (
   echo Fresh start, no leftovers.
 )
 
+if not exist "%RUNTMP%" mkdir "%RUNTMP%"
+set TMP=%RUNTMP%
+set TEMP=%RUNTMP%
 start "" /d "%APP%" "%EXE%" -a
 echo.
 echo Recording started. Minimize the window and go to work.
@@ -65,15 +72,18 @@ taskkill /f /im chronolapse.exe >nul 2>&1
 ping -n 3 127.0.0.1 >nul
 echo Stopped.
 
-if exist "%TMP%" rd /s /q "%TMP%"
-mkdir "%TMP%"
+rd /s /q "%RUNTMP%" >nul 2>&1
+for /d %%d in ("%DRIVE%\_MEI*") do rd /s /q "%%~d" >nul 2>&1
+
+if exist "%SEQTMP%" rd /s /q "%SEQTMP%"
+mkdir "%SEQTMP%"
 
 set n=0
 for /f "delims=" %%f in ('dir /b /on "%SRC%\*.jpg"') do (
   set /a n+=1
   set num=0000!n!
   set num=!num:~-4!
-  copy "%SRC%\%%f" "%TMP%\!num!.jpg" >nul
+  copy "%SRC%\%%f" "%SEQTMP%\!num!.jpg" >nul
 )
 
 if %n%==0 (
@@ -90,7 +100,7 @@ set T=%time: =0%
 set T=%T:~0,2%%T:~3,2%%T:~6,2%
 set STAMP=%D%_%T%
 
-ffmpeg -y -framerate %FPS% -i "%TMP%\%%04d.jpg" -c:v libx264 -preset veryfast -crf 30 -pix_fmt yuv420p -vf "scale=2240:720" "%OUT%\timelapse_%STAMP%.mp4"
+ffmpeg -y -framerate %FPS% -i "%SEQTMP%\%%04d.jpg" -c:v libx264 -preset veryfast -crf 30 -pix_fmt yuv420p -vf "scale=2240:720" "%OUT%\timelapse_%STAMP%.mp4"
 
 if errorlevel 1 (
   echo.
@@ -108,6 +118,6 @@ if errorlevel 1 (
   explorer /select,"%OUT%\timelapse_%STAMP%.mp4"
 )
 
-rd /s /q "%TMP%"
+rd /s /q "%SEQTMP%"
 echo.
 pause
