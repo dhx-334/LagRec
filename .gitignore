@@ -1,0 +1,19 @@
+# Temp working directory
+_tmp_seq/
+
+# Captured frames (temporary, auto-deleted after encoding)
+app/captures/*.jpg
+app/captures/*.png
+app/captures/*.bmp
+
+# Rendered videos
+app/videos/*.mp4
+app/videos/*.avi
+
+# Config backups
+*.bak
+
+# Windows junk
+Thumbs.db
+desktop.ini
+.DS_Store
