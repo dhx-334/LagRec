@@ -40,7 +40,8 @@ if %n% GTR 0 (
   echo Fresh start, no leftovers.
 )
 
-if not exist "%RUNTMP%" mkdir "%RUNTMP%"
+if exist "%RUNTMP%" rd /s /q "%RUNTMP%" >nul 2>&1
+mkdir "%RUNTMP%"
 set TMP=%RUNTMP%
 set TEMP=%RUNTMP%
 start "" /d "%APP%" "%EXE%" -a
