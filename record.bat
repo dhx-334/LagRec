@@ -82,8 +82,8 @@ mkdir "%SEQTMP%"
 set n=0
 for /f "delims=" %%f in ('dir /b /on "%SRC%\*.jpg"') do (
   set /a n+=1
-  set num=0000!n!
-  set num=!num:~-4!
+  set num=000000!n!
+  set num=!num:~-6!
   copy "%SRC%\%%f" "%SEQTMP%\!num!.jpg" >nul
 )
 
@@ -101,7 +101,7 @@ set T=%time: =0%
 set T=%T:~0,2%%T:~3,2%%T:~6,2%
 set STAMP=%D%_%T%
 
-ffmpeg -y -framerate %FPS% -i "%SEQTMP%\%%04d.jpg" -c:v libx264 -preset veryfast -crf 30 -pix_fmt yuv420p -vf "scale=2240:720" "%OUT%\timelapse_%STAMP%.mp4"
+ffmpeg -y -framerate %FPS% -i "%SEQTMP%\%%06d.jpg" -c:v libx264 -preset veryfast -crf 30 -pix_fmt yuv420p -vf "scale=2240:720" "%OUT%\timelapse_%STAMP%.mp4"
 
 if errorlevel 1 (
   echo.
